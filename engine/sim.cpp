@@ -126,7 +126,7 @@ extern "C" void run_simulation(
     double maker_fee = maker_fee_bps * 1e-4;
     double taker_fee = taker_fee_bps * 1e-4;
 
-    for (int e = 0; e < episodes; e++) {
+        for (int e = 0; e < episodes; e++) {
         double fair_value = initial_price;
         double stale_mid = initial_price;
         double prev_fair_value = initial_price;
@@ -137,6 +137,7 @@ extern "C" void run_simulation(
         int fill_sides[3][1000] = {{0}};
         int fill_times[3][1000] = {{0}};
         int fill_counts[3] = {0, 0, 0};
+        double mid_prices[1000] = {0};
 
         for (int t = 0; t < steps; t++) {
             double tau = static_cast<double>(t) / steps;
@@ -149,6 +150,8 @@ extern "C" void run_simulation(
             static double ewma_sigma = vol;
             ewma_sigma = std::sqrt(ewma_alpha * ret * ret + (1 - ewma_alpha) * ewma_sigma * ewma_sigma);
             prev_fair_value = fair_value;
+
+            mid_prices[t] = fair_value;
 
             for (int s = 0; s < 3; s++) {
                 double bid, ask, quote_mid;
@@ -262,6 +265,9 @@ extern "C" void run_simulation(
                 int markout_idx = std::min(ft + 5, steps - 1);
                 int side = fill_sides[s][i];
                 double fp = fill_prices[s][i];
+                double future_mid = mid_prices[markout_idx];
+                sum_markout5[s] += side * (future_mid - fp);
+                sum_markout5_sq[s] += (side * (future_mid - fp)) * (side * (future_mid - fp));
             }
         }
     }
