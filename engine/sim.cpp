@@ -133,11 +133,11 @@ extern "C" void run_simulation(
         double inventories[3] = {initial_inventory, initial_inventory, initial_inventory};
         double pnls[3] = {0.0, 0.0, 0.0};
         double peak_pnls[3] = {0.0, 0.0, 0.0};
-        double fill_prices[3][1000] = {{0}};
-        int fill_sides[3][1000] = {{0}};
-        int fill_times[3][1000] = {{0}};
+        double fill_prices[3][2000] = {{0}};
+        int fill_sides[3][2000] = {{0}};
+        int fill_times[3][2000] = {{0}};
         int fill_counts[3] = {0, 0, 0};
-        double mid_prices[1000] = {0};
+        double mid_prices[2000] = {0};
 
         for (int t = 0; t < steps; t++) {
             double tau = static_cast<double>(t) / steps;
@@ -273,6 +273,7 @@ extern "C" void run_simulation(
     }
 
     double inv_episodes = 1.0 / episodes;
+    double total_opportunities = episodes * steps;
 
     for (int s = 0; s < 3; s++) {
         double mean = sum_pnl[s] * inv_episodes;
@@ -282,8 +283,8 @@ extern "C" void run_simulation(
         double max_dd = max_pnl[s] - min_pnl[s];
         double adverse_loss_pct = max_pnl[s] != 0 ? ((max_pnl[s] - mean) / std::abs(max_pnl[s])) * 100.0 : 0.0;
         double ruin_prob = min_pnl[s] < -1000.0 ? 1.0 : 0.0;
-        double fill_rate_pct = 0.0;
-        double markout_5_tick = 0.0;
+        double fill_rate_pct = total_opportunities > 0 ? (sum_fills[s] / total_opportunities) * 100.0 : 0.0;
+        double markout_5_tick = sum_fills[s] > 0 ? sum_markout5[s] / sum_fills[s] : 0.0;
         double parity_verified = 0.0;
 
         kpi_mean_pnl[s] = mean;
@@ -336,9 +337,9 @@ extern "C" void run_historical_replay(
     double max_pnls[3] = {-INFINITY, -INFINITY, -INFINITY};
 
     int fill_counts[3] = {0, 0, 0};
-    double fill_prices[3][1000] = {{0}};
-    int fill_sides[3][1000] = {{0}};
-    int fill_times[3][1000] = {{0}};
+    double fill_prices[3][5000] = {{0}};
+    int fill_sides[3][5000] = {{0}};
+    int fill_times[3][5000] = {{0}};
 
     double sum_fills[3] = {0.0, 0.0, 0.0};
     double sum_markout5[3] = {0.0, 0.0, 0.0};

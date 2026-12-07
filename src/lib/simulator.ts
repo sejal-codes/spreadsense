@@ -224,6 +224,7 @@ export function runSimulation(params: SimParams): SimResult {
     const fillPrices = [new Array<number>(), new Array<number>(), new Array<number>()];
     const fillSides = [new Array<number>(), new Array<number>(), new Array<number>()];
     const fillTimes = [new Array<number>(), new Array<number>(), new Array<number>()];
+    const midPrices = new Float64Array(steps);
 
     for (let t = 0; t < steps; t++) {
       const tau = t / steps;
@@ -235,6 +236,8 @@ export function runSimulation(params: SimParams): SimResult {
       const ret = Math.log(fairValue / prevFairValue);
       ewmaSigma = Math.sqrt(ewmaAlpha * ret * ret + (1 - ewmaAlpha) * ewmaSigma * ewmaSigma);
       prevFairValue = fairValue;
+
+      midPrices[t] = fairValue;
 
       for (let s = 0; s < 3; s++) {
         let bid: number;
@@ -340,27 +343,27 @@ export function runSimulation(params: SimParams): SimResult {
       staleMid = fairValue;
     }
 
-    for (let s = 0; s < 3; s++) {
-      sumPnL[s] += pnls[s];
-      sumSqPnL[s] += pnls[s] * pnls[s];
-      if (pnls[s] < minPnL[s]) minPnL[s] = pnls[s];
-      if (pnls[s] > maxPnL[s]) maxPnL[s] = pnls[s];
+      for (let s = 0; s < 3; s++) {
+        sumPnL[s] += pnls[s];
+        sumSqPnL[s] += pnls[s] * pnls[s];
+        if (pnls[s] < minPnL[s]) minPnL[s] = pnls[s];
+        if (pnls[s] > maxPnL[s]) maxPnL[s] = pnls[s];
 
-      const nFills = fillTimes[s].length;
-      if (nFills > 0) {
-        totalFills[s] += nFills;
-        let markoutSum = 0;
-        for (let i = 0; i < nFills; i++) {
-          const ft = fillTimes[s][i];
-          const markoutIdx = Math.min(ft + 5, steps - 1);
-          const side = fillSides[s][i];
-          const fp = fillPrices[s][i];
-          const futureMid = initialPrice;
-          markoutSum += side * (futureMid - fp);
+        const nFills = fillTimes[s].length;
+        if (nFills > 0) {
+          totalFills[s] += nFills;
+          let markoutSum = 0;
+          for (let i = 0; i < nFills; i++) {
+            const ft = fillTimes[s][i];
+            const markoutIdx = Math.min(ft + 5, steps - 1);
+            const side = fillSides[s][i];
+            const fp = fillPrices[s][i];
+            const futureMid = midPrices[markoutIdx];
+            markoutSum += side * (futureMid - fp);
+          }
+          totalMarkout5[s] += markoutSum;
         }
-        totalMarkout5[s] += markoutSum;
       }
-    }
   }
 
   const invEpisodes = 1.0 / episodes;

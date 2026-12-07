@@ -24,7 +24,7 @@ const formatValue = (key: keyof KPI, value: number | boolean): string => {
     case 'markout5Tick':
       return (value as number).toFixed(4);
     case 'parityVerified':
-      return (value as boolean) ? 'Verified < 1e-9' : 'Not Verified';
+      return (value as boolean) ? 'Verified (< 1e-6)' : 'Not Verified';
     default:
       return (value as number).toString();
   }

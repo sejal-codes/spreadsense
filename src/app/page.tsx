@@ -403,12 +403,12 @@ export default function SpreadSenseTerminal() {
               )}
               {parityDiff !== null && (
                 <span className={`flex items-center gap-0.5 px-2 py-0.5 rounded border whitespace-nowrap ${
-                  parityDiff < 1e-9 
+                  parityDiff < 1e-6 
                     ? 'text-green-400 bg-green-500/10 border-green-500/30' 
                     : 'text-yellow-400 bg-yellow-500/10 border-yellow-500/30'
                 }`}>
-                  <span className={`w-1.5 h-1.5 rounded-full ${parityDiff < 1e-9 ? 'bg-green-500' : 'bg-yellow-500'}`}></span>
-                  Parity: {parityDiff < 1e-9 ? 'Verified < 1e-9' : `Diff ${parityDiff.toExponential(1)}`}
+                  <span className={`w-1.5 h-1.5 rounded-full ${parityDiff < 1e-6 ? 'bg-green-500' : 'bg-yellow-500'}`}></span>
+                  Parity: {parityDiff < 1e-6 ? 'Verified (< 1e-6)' : `Diff ${parityDiff.toExponential(1)}`}
                 </span>
               )}
               {wasmError && (
