@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build:wasm": "mkdir -p public/data && (command -v em++ >/dev/null 2>&1 || bash -c 'source \"$HOME/emsdk/emsdk_env.sh\" && em++ engine/sim.cpp -std=c++20 -O3 -flto -sSTRICT -sMODULARIZE=1 -sEXPORT_NAME=createSimModule -sSINGLE_FILE=1 -sENVIRONMENT=web -sALLOW_MEMORY_GROWTH=1 -sEXPORTED_FUNCTIONS=_run_simulation,_run_historical_replay,_malloc,_free -sEXPORTED_RUNTIME_METHODS=HEAPF64 -o public/sim_wasm.js')",
-    "build": "npm run build:wasm && next build",
+    "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "test:sim": "tsx scripts/test-sim.ts"
