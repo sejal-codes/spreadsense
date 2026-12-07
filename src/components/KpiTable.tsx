@@ -7,20 +7,26 @@ interface KpiTableProps {
   reasoning?: string;
 }
 
-const formatValue = (key: keyof KPI, value: number): string => {
+const formatValue = (key: keyof KPI, value: number | boolean): string => {
   switch (key) {
     case 'meanPnL':
-      return value.toFixed(2);
+      return (value as number).toFixed(2);
     case 'sharpe':
-      return value.toFixed(3);
+      return (value as number).toFixed(3);
     case 'maxDrawdown':
-      return value.toFixed(2);
+      return (value as number).toFixed(2);
     case 'adverseSelectionLossPct':
-      return value.toFixed(1) + '%';
+      return (value as number).toFixed(1) + '%';
     case 'ruinProb':
-      return (value * 100).toFixed(1) + '%';
+      return ((value as number) * 100).toFixed(1) + '%';
+    case 'fillRatePct':
+      return (value as number).toFixed(1) + '%';
+    case 'markout5Tick':
+      return (value as number).toFixed(4);
+    case 'parityVerified':
+      return (value as boolean) ? 'Verified < 1e-9' : 'Not Verified';
     default:
-      return value.toString();
+      return (value as number).toString();
   }
 };
 
@@ -31,6 +37,9 @@ const getColorClass = (key: keyof KPI, value: number): string => {
   if (key === 'maxDrawdown' || key === 'adverseSelectionLossPct' || key === 'ruinProb') {
     return value > 0 ? 'text-red-400' : 'text-green-400';
   }
+  if (key === 'parityVerified') {
+    return value > 0 ? 'text-green-400' : 'text-yellow-400';
+  }
   return 'text-gray-300';
 };
 
@@ -38,12 +47,12 @@ export function KpiTable({ kpis, reasoning }: KpiTableProps) {
   if (!kpis) return null;
 
   const strategies = ['naive', 'avellanedaStoikov', 'ofiAdaptive'] as const;
-  const metrics: (keyof KPI)[] = ['meanPnL', 'sharpe', 'maxDrawdown', 'adverseSelectionLossPct', 'ruinProb'];
-  const metricLabels = ['Mean P&L', 'Sharpe Ratio', 'Max Drawdown', 'Adv. Selection Loss %', 'Ruin Probability'];
+  const metrics: (keyof KPI)[] = ['meanPnL', 'sharpe', 'maxDrawdown', 'adverseSelectionLossPct', 'ruinProb', 'fillRatePct', 'markout5Tick', 'parityVerified'];
+  const metricLabels = ['Mean P&L', 'Sharpe Ratio', 'Max Drawdown', 'Adv. Selection Loss %', 'Ruin Probability', 'Fill Rate %', '5-Tick Markout', 'Parity Check'];
 
   return (
     <div className="bg-gray-900 rounded-lg p-4 overflow-x-auto">
-      <h3 className="text-gray-300 mb-3 text-sm font-mono">KPI Comparison Table</h3>
+      <h3 className="text-gray-300 mb-3 text-sm font-mono">Strategy Performance & Microstructure KPIs</h3>
       <table className="w-full text-sm font-mono border-collapse">
         <thead>
           <tr className="border-b border-gray-700">
@@ -60,7 +69,8 @@ export function KpiTable({ kpis, reasoning }: KpiTableProps) {
             <tr key={metric} className="border-b border-gray-800 hover:bg-gray-800/50">
               <td className="py-2 px-3 text-gray-400">{metricLabels[i]}</td>
               {strategies.map((s) => {
-                const value = kpis[s][metric];
+                const rawValue = kpis[s][metric];
+                const value = metric === 'parityVerified' ? (rawValue ? 1 : 0) : rawValue;
                 return (
                   <td key={s} className="py-2 px-3 text-right font-medium {getColorClass(metric, value)}">
                     {formatValue(metric, value)}
