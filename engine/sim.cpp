@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <vector>
 
 struct Mulberry32 {
     uint32_t state;
@@ -102,7 +103,7 @@ extern "C" void run_simulation(
     double sum_markout5[3] = {0.0, 0.0, 0.0};
     double sum_markout5_sq[3] = {0.0, 0.0, 0.0};
 
-    double dt = 1.0 / steps;
+        double dt = 1.0 / steps;
     double sqrt_dt = std::sqrt(dt);
     double vol = 0.01;
     int window_size = 20;
@@ -116,11 +117,13 @@ extern "C" void run_simulation(
     };
 
     int cl_size = std::max(cancel_latency_ticks, 1) + 1;
-    double cancel_buffer_storage[3][6] = {{0}};
+    std::vector<double> cancel_buffer_storage_0(cl_size, 0.0);
+    std::vector<double> cancel_buffer_storage_1(cl_size, 0.0);
+    std::vector<double> cancel_buffer_storage_2(cl_size, 0.0);
     CancelLatencyBuffer cancel_buffers[3] = {
-        CancelLatencyBuffer(cancel_buffer_storage[0], cl_size),
-        CancelLatencyBuffer(cancel_buffer_storage[1], cl_size),
-        CancelLatencyBuffer(cancel_buffer_storage[2], cl_size)
+        CancelLatencyBuffer(cancel_buffer_storage_0.data(), cl_size),
+        CancelLatencyBuffer(cancel_buffer_storage_1.data(), cl_size),
+        CancelLatencyBuffer(cancel_buffer_storage_2.data(), cl_size)
     };
 
     double maker_fee = maker_fee_bps * 1e-4;
@@ -137,7 +140,7 @@ extern "C" void run_simulation(
         int fill_sides[3][2000] = {{0}};
         int fill_times[3][2000] = {{0}};
         int fill_counts[3] = {0, 0, 0};
-        double mid_prices[2000] = {0};
+        std::vector<double> mid_prices(steps, 0.0);
 
         for (int t = 0; t < steps; t++) {
             double tau = static_cast<double>(t) / steps;
@@ -356,11 +359,13 @@ extern "C" void run_historical_replay(
     };
 
     int cl_size = std::max(cancel_latency_ticks, 1) + 1;
-    double cancel_buffer_storage[3][6] = {{0}};
+    std::vector<double> cancel_buffer_storage_0(cl_size, 0.0);
+    std::vector<double> cancel_buffer_storage_1(cl_size, 0.0);
+    std::vector<double> cancel_buffer_storage_2(cl_size, 0.0);
     CancelLatencyBuffer cancel_buffers[3] = {
-        CancelLatencyBuffer(cancel_buffer_storage[0], cl_size),
-        CancelLatencyBuffer(cancel_buffer_storage[1], cl_size),
-        CancelLatencyBuffer(cancel_buffer_storage[2], cl_size)
+        CancelLatencyBuffer(cancel_buffer_storage_0.data(), cl_size),
+        CancelLatencyBuffer(cancel_buffer_storage_1.data(), cl_size),
+        CancelLatencyBuffer(cancel_buffer_storage_2.data(), cl_size)
     };
 
     for (int t = 0; t < n_ticks; t++) {
