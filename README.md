@@ -2,12 +2,12 @@
 
 **Deterministic C++20 WebAssembly Market-Making & Adverse Selection Workbench**
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-first--nv.vercel.app-00d084?style=for-the-badge&logo=vercel&logoColor=white)](https://first-nv.vercel.app/)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-spreadsense--steel.vercel.app-00d084?style=for-the-badge&logo=vercel&logoColor=white)](https://spreadsense-steel.vercel.app/)
 [![C++20](https://img.shields.io/badge/Engine-C%2B%2B20%20WASM-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)](./engine/sim.cpp)
 [![Next.js](https://img.shields.io/badge/Frontend-Next.js%20%2F%20TypeScript-111827?style=for-the-badge&logo=nextdotjs&logoColor=white)](./src)
 [![NVIDIA NIM](https://img.shields.io/badge/AI%20Copilot-Nemotron%203%20Ultra-76B900?style=for-the-badge&logo=nvidia&logoColor=white)](./src/app)
 
-**SpreadSense** is a high-throughput electronic market-making simulator and liquidity-shock workbench compiled from **C++20 to WebAssembly (`-O3 -flto`)**. It evaluates how quoting engines behave under toxic order flow, jump-diffusion price shocks, cancel latency, and maker-taker fee schedules—executing **1,000,000+ Monte Carlo simulation ticks in ~240 ms** (~4.15M ticks/sec) directly inside the browser with zero backend compute.
+**SpreadSense** ([spreadsense-steel.vercel.app](https://spreadsense-steel.vercel.app/)) is a high-throughput electronic market-making simulator and liquidity-shock workbench compiled from **C++20 to WebAssembly (`-O3 -flto`)**. It evaluates how quoting engines behave under toxic order flow, jump-diffusion price shocks, cancel latency, and maker-taker fee schedules—executing **1,000,000+ Monte Carlo simulation ticks in ~240 ms** (~4.15M ticks/sec) directly inside the browser with zero backend compute.
 
 ---
 
