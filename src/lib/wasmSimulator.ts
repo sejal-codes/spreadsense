@@ -30,6 +30,7 @@ interface WasmModule {
   _malloc: (size: number) => number;
   _free: (ptr: number) => void;
   HEAPF64: Float64Array;
+  HEAP32: Int32Array;
 }
 
 let wasmModuleCache: WasmModule | null = null;
@@ -87,6 +88,7 @@ async function loadWasmModule(): Promise<WasmModule> {
         _malloc: M._malloc,
         _free: M._free,
         HEAPF64: M.HEAPF64,
+        HEAP32: M.HEAP32,
       };
 
       wasmModuleCache = mod;
@@ -99,6 +101,14 @@ async function loadWasmModule(): Promise<WasmModule> {
   })();
 
   return wasmLoadPromise;
+}
+
+function readHeapF64(mod: WasmModule, ptr: number, len: number): Float64Array {
+  return new Float64Array(mod.HEAPF64.buffer, ptr, len);
+}
+
+function readHeap32(mod: WasmModule, ptr: number, len: number): Int32Array {
+  return new Int32Array(mod.HEAP32.buffer, ptr, len);
 }
 
 export async function runWasmSimulation(params: SimParams): Promise<SimResult> {
@@ -146,19 +156,19 @@ export async function runWasmSimulation(params: SimParams): Promise<SimResult> {
       'WASM simulation'
     );
 
-    const meanPnLPaths = new Float64Array(mod.HEAPF64.buffer, meanPnLPathsPtr, meanPnLPathsSize);
-    const meanInventoryPaths = new Float64Array(mod.HEAPF64.buffer, meanInventoryPathsPtr, meanInventoryPathsSize);
-    const toxicFillIncidence = new Float64Array(mod.HEAPF64.buffer, toxicFillIncidencePtr, toxicFillIncidenceSize);
+    const meanPnLPaths = readHeapF64(mod, meanPnLPathsPtr, meanPnLPathsSize);
+    const meanInventoryPaths = readHeapF64(mod, meanInventoryPathsPtr, meanInventoryPathsSize);
+    const toxicFillIncidence = readHeapF64(mod, toxicFillIncidencePtr, toxicFillIncidenceSize);
 
-    const kpiMeanPnL = new Float64Array(mod.HEAPF64.buffer, kpiMeanPnLPtr, 3);
-    const kpiSharpe = new Float64Array(mod.HEAPF64.buffer, kpiSharpePtr, 3);
-    const kpiMaxDD = new Float64Array(mod.HEAPF64.buffer, kpiMaxDDPtr, 3);
-    const kpiAdverseLossPct = new Float64Array(mod.HEAPF64.buffer, kpiAdverseLossPctPtr, 3);
-    const kpiRuinProb = new Float64Array(mod.HEAPF64.buffer, kpiRuinProbPtr, 3);
-    const kpiFillRatePct = new Float64Array(mod.HEAPF64.buffer, kpiFillRatePctPtr, 3);
-    const kpiMarkout5Tick = new Float64Array(mod.HEAPF64.buffer, kpiMarkout5TickPtr, 3);
-    const kpiParityVerified = new Float64Array(mod.HEAPF64.buffer, kpiParityVerifiedPtr, 3);
-    const executionTimeMsView = new Int32Array(mod.HEAPF64.buffer, executionTimeMsPtr, 1);
+    const kpiMeanPnL = readHeapF64(mod, kpiMeanPnLPtr, 3);
+    const kpiSharpe = readHeapF64(mod, kpiSharpePtr, 3);
+    const kpiMaxDD = readHeapF64(mod, kpiMaxDDPtr, 3);
+    const kpiAdverseLossPct = readHeapF64(mod, kpiAdverseLossPctPtr, 3);
+    const kpiRuinProb = readHeapF64(mod, kpiRuinProbPtr, 3);
+    const kpiFillRatePct = readHeapF64(mod, kpiFillRatePctPtr, 3);
+    const kpiMarkout5Tick = readHeapF64(mod, kpiMarkout5TickPtr, 3);
+    const kpiParityVerified = readHeapF64(mod, kpiParityVerifiedPtr, 3);
+    const executionTimeMsView = readHeap32(mod, executionTimeMsPtr, 1);
 
     const kpis: StrategyKPIs = {
       naive: { meanPnL: kpiMeanPnL[0], sharpe: kpiSharpe[0], maxDrawdown: kpiMaxDD[0], adverseSelectionLossPct: kpiAdverseLossPct[0], ruinProb: kpiRuinProb[0], fillRatePct: kpiFillRatePct[0], markout5Tick: kpiMarkout5Tick[0], parityVerified: kpiParityVerified[0] > 0 },
@@ -244,19 +254,19 @@ export async function runHistoricalReplayWasm(params: HistoricalReplayParams): P
       'WASM historical replay'
     );
 
-    const pnlPaths = new Float64Array(mod.HEAPF64.buffer, pnlPathsPtr, 3 * n_ticks);
-    const inventoryPaths = new Float64Array(mod.HEAPF64.buffer, inventoryPathsPtr, 3 * n_ticks);
-    const toxicFillIncidence = new Float64Array(mod.HEAPF64.buffer, toxicFillIncidencePtr, n_ticks);
+    const pnlPaths = readHeapF64(mod, pnlPathsPtr, 3 * n_ticks);
+    const inventoryPaths = readHeapF64(mod, inventoryPathsPtr, 3 * n_ticks);
+    const toxicFillIncidence = readHeapF64(mod, toxicFillIncidencePtr, n_ticks);
 
-    const kpiMeanPnL = new Float64Array(mod.HEAPF64.buffer, kpiMeanPnLPtr, 3);
-    const kpiSharpe = new Float64Array(mod.HEAPF64.buffer, kpiSharpePtr, 3);
-    const kpiMaxDD = new Float64Array(mod.HEAPF64.buffer, kpiMaxDDPtr, 3);
-    const kpiAdverseLossPct = new Float64Array(mod.HEAPF64.buffer, kpiAdverseLossPctPtr, 3);
-    const kpiRuinProb = new Float64Array(mod.HEAPF64.buffer, kpiRuinProbPtr, 3);
-    const kpiFillRatePct = new Float64Array(mod.HEAPF64.buffer, kpiFillRatePctPtr, 3);
-    const kpiMarkout5Tick = new Float64Array(mod.HEAPF64.buffer, kpiMarkout5TickPtr, 3);
-    const kpiParityVerified = new Float64Array(mod.HEAPF64.buffer, kpiParityVerifiedPtr, 3);
-    const executionTimeMsView = new Int32Array(mod.HEAPF64.buffer, executionTimeMsPtr, 1);
+    const kpiMeanPnL = readHeapF64(mod, kpiMeanPnLPtr, 3);
+    const kpiSharpe = readHeapF64(mod, kpiSharpePtr, 3);
+    const kpiMaxDD = readHeapF64(mod, kpiMaxDDPtr, 3);
+    const kpiAdverseLossPct = readHeapF64(mod, kpiAdverseLossPctPtr, 3);
+    const kpiRuinProb = readHeapF64(mod, kpiRuinProbPtr, 3);
+    const kpiFillRatePct = readHeapF64(mod, kpiFillRatePctPtr, 3);
+    const kpiMarkout5Tick = readHeapF64(mod, kpiMarkout5TickPtr, 3);
+    const kpiParityVerified = readHeapF64(mod, kpiParityVerifiedPtr, 3);
+    const executionTimeMsView = readHeap32(mod, executionTimeMsPtr, 1);
 
     const kpis: StrategyKPIs = {
       naive: { meanPnL: kpiMeanPnL[0], sharpe: kpiSharpe[0], maxDrawdown: kpiMaxDD[0], adverseSelectionLossPct: kpiAdverseLossPct[0], ruinProb: kpiRuinProb[0], fillRatePct: kpiFillRatePct[0], markout5Tick: kpiMarkout5Tick[0], parityVerified: kpiParityVerified[0] > 0 },
